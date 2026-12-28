@@ -13,7 +13,7 @@ export const scenarios={
 export function businessBlockReason(d,business){
  if(d.orderStatus!=='active')return d.orderStatus==='converted'?'原订单已换购，服务已关闭；请在推进页切换新订单。':'订单已退款，服务已关闭。';
  if(d.orderType==='special'&&['install','warranty','trade'].includes(business))return '特殊 SKU 旧订单仅支持维修、移位和搬家。';
- if(business&&d.installationStatus&&d.installationStatus!=='complete'&&business!=='install'&&!(d.orderType==='special'&&['repair','move'].includes(business))&&!(d.installationMethod==='delivery'&&['move','trade'].includes(business)))return 'Complete installation before booking other services.';
+ if(business&&d.installationStatus&&d.installationStatus!=='complete'&&business!=='install'&&!(d.orderType==='special'&&['repair','move'].includes(business))&&!(d.installationMethod==='delivery'&&['move','trade'].includes(business)))return '请先完成安装，再预约其他服务。';
  if(['warranty','trade'].includes(business)&&d.orderType==='special')return '特殊 SKU 旧订单仅支持维修、移位和搬家。';
  if(business==='install'&&d.orderType==='special')return '特殊旧订单不支持安装业务。';
  return '';
