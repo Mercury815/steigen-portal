@@ -6,7 +6,7 @@ config.delayMs=0;
 
 test('paid additional visit remains in history after cancellation and refund and paid rebooking',async()=>{
  service.scenario('new');
- const form={address:{...service.getOrder().address},date:'2026-09-28',time:'9:00 am – 11:00 am',remarks:'Prepare the installation',photos:[]};
+ const form={address:{...service.getOrder().address},date:'2026-09-28',time:'9:00 am – 10:30 am',remarks:'Prepare the installation',photos:[]};
  const first=await service.submit('install',form,'history-first');
  service.event('submit',first.appointments[0].id,{installationComplete:false});
  const paid=await service.submit('followup',{...form,date:'2026-09-29',time:'9:00 am – 10:30 am'},'history-paid');
@@ -33,7 +33,7 @@ test('cancelled repair stays accessible with its reason and original self-check 
 test('paid appointment cancelled within 72 hours retains 100 percent and never asks for another payment',async()=>{
  service.scenario('new');
  const form={address:{...service.getOrder().address},date:'2026-09-25',time:'10:30 am – 12:00 pm',remarks:'Prepare the installation',photos:[]};
- const first=await service.submit('install',{...form,date:'2026-09-28',time:'9:00 am – 11:00 am'},'late-first');
+ const first=await service.submit('install',{...form,date:'2026-09-28',time:'9:00 am – 10:30 am'},'late-first');
  service.event('submit',first.appointments[0].id,{installationComplete:false});
  const paid=await service.submit('followup',form,'late-paid'),appointment=paid.appointments[0];
  await service.cancel(appointment.id,{reason:'unavailable',details:''});

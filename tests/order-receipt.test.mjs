@@ -10,7 +10,7 @@ test('traded-in order receipt remains a PDF for the original purchase',async()=>
  service.selectOrder(trade.newOrder);
  const bytes=await buildOrderReceipt(original),pdf=Buffer.from(bytes).toString('latin1');
  assert.ok(pdf.startsWith('%PDF-'));
- assert.match(pdf,/%%EOF/);assert.match(pdf,/RECEIPT/);assert.match(pdf,/RCT-12345/);
+ assert.match(pdf,/%%EOF/);assert.match(pdf,/RECEIPT/);assert.match(pdf,/RCT-SS11511390005/);
  assert.match(pdf,/SGD 1149\.00/);assert.doesNotMatch(pdf,/SGD 919\.20/);
  assert.match(pdf,/Demo receipt/);
  assert.ok(!pdf.includes(`Order: #${trade.newOrder}`));
