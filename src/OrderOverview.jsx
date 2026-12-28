@@ -8,7 +8,7 @@ import {canIssueReceipt} from './serviceReceipts';
 export function OrderOverview({order,complete,onDetails,onReceipt,onGuide}){
 
  return <><div className="order-basic-info">
-  <div className="order-basic-heading"><h2>{order.id}</h2><CopyOrder id={order.id}/><button className="order-more" type="button" aria-label="View order details" title="查看订单详情" onClick={onDetails}><DotsThree size={23} weight="bold"/></button></div>
+  <div className="order-basic-heading"><h2 className="flow-hint order-number-hint" tabIndex={0} data-flow-hint="订单号最短 5 个字符（例如 #1011），最长 13 个字符。">{order.id}</h2><CopyOrder id={order.id}/><button className="order-more" type="button" aria-label="View order details" title="查看订单详情" onClick={onDetails}><DotsThree size={23} weight="bold"/></button></div>
   <div className="order-basic-meta"><time dateTime={order.created}>{day(order.created.slice(0,10)).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'})}</time><p><strong>{order.special?'Steigen':order.model}</strong> {!order.special&&<span>{order.variant}</span>}</p></div>
  </div><div className="order-primary-files">{canIssueReceipt(order.price)&&<Button kind="outline" onClick={onReceipt}><DownloadSimple size={18}/>Receipt</Button>}<Button kind="outline" onClick={onGuide}><BookOpen size={18}/>User guide</Button></div></>;
 }
