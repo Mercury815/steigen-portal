@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="580" viewBox="0 0 420 580">
+  <rect width="420" height="580" rx="12" fill="#f5f8fd"/>
+  <rect x="20" y="20" width="380" height="540" rx="10" fill="white" stroke="#d9e3f1"/>
+  <text x="44" y="65" fill="#122449" font-family="Arial,sans-serif" font-size="26" font-weight="700">Steigen</text>
+  <rect x="302" y="43" width="72" height="25" rx="5" fill="#eaf2ff"/>
+  <text x="338" y="60" text-anchor="middle" fill="#0867ff" font-family="Arial,sans-serif" font-size="11">DEMO</text>
+  <text x="44" y="117" fill="#122449" font-family="Arial,sans-serif" font-size="23" font-weight="700">Repair service record</text>
+  <text x="44" y="143" fill="#7a889e" font-family="Arial,sans-serif" font-size="12">Illustrative technician result attachment</text>
+  <line x1="44" y1="166" x2="376" y2="166" stroke="#e2e9f3"/>
+  <rect x="44" y="189" width="332" height="64" rx="7" fill="#eaf8f0"/>
+  <circle cx="68" cy="221" r="12" fill="#31a16b"/>
+  <path d="m62 221 4 4 8-9" fill="none" stroke="white" stroke-width="2"/>
+  <text x="91" y="227" fill="#23563d" font-family="Arial,sans-serif" font-size="17" font-weight="700">Repair Completed</text>
+  <text x="44" y="299" fill="#7a889e" font-family="Arial,sans-serif" font-size="12">SERVICE</text>
+  <text x="44" y="325" fill="#122449" font-family="Arial,sans-serif" font-size="16">Repair visit</text>
+  <line x1="44" y1="348" x2="376" y2="348" stroke="#e2e9f3"/>
+  <text x="44" y="384" fill="#7a889e" font-family="Arial,sans-serif" font-size="12">VISIT DETAILS</text>
+  <text x="44" y="410" fill="#122449" font-family="Arial,sans-serif" font-size="14">See the repair record for the visit time,</text>
+  <text x="44" y="433" fill="#122449" font-family="Arial,sans-serif" font-size="14">address and reported problem.</text>
+  <line x1="44" y1="470" x2="376" y2="470" stroke="#e2e9f3"/>
+  <text x="44" y="505" fill="#7a889e" font-family="Arial,sans-serif" font-size="12">Sample file for this demo.</text>
+  <text x="44" y="527" fill="#7a889e" font-family="Arial,sans-serif" font-size="12">No actual technician report is attached.</text>
+</svg>
