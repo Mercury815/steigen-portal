@@ -1,0 +1,34 @@
+import React,{useState,useRef,useEffect} from 'react';
+import {service,formatDate,money,today} from './service';
+import {DatePicker,Button,Notice,Field,useDialogBusy} from './components';
+import {rescheduleContext,planReschedule} from './appointmentChanges';
+import {BookingPolicy,BookingBill} from './FlatBooking';
+import {BookingSuccess,addressLine} from './BookingSuccess';
+import {CallSummary,AdditionalContactEditor} from './AppointmentContacts';
+import {faultScopes} from './demoExceptions';
+import {BookingEditor} from './BookingEditor';
+import {AddressSupportHint} from './AddressSupportHint';
+
+export function RescheduleFlow({existing,onClose}){
+ const order=service.getOrder(),{pair,anchor}=rescheduleContext(order,existing),install=['install','followup'].includes(existing.type),repair=existing.type==='repair';
+ const [date,setDate]=useState(anchor.date),[time,setTime]=useState(anchor.time),[stage,setStage]=useState('date'),[changes,setChanges]=useState([]),[reason,setReason]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[calendarBlocked,setCalendarBlocked]=useState(false),[editor,setEditor]=useState(false),[extraEditor,setExtraEditor]=useState(false),[contact,setContact]=useState(()=>existing.personalInfo||{name:existing.address.contact||'',phone:existing.address.phone||'',pref:'primary'}),key=useRef(crypto.randomUUID());useDialogBusy(busy);
+ const addressKey=anchor.address.buildingCode,priorProperty=useRef(addressKey);
+ useEffect(()=>{if(priorProperty.current===addressKey)return;priorProperty.current=addressKey;setTime('');setChanges([]);setStage('date');setError('');},[addressKey]);
+ const form={date,time,changeReason:reason,personalInfo:contact},quote=service.quote(anchor.type,form,anchor),coverage=service.warranty(order),partsCovered=!!coverage.partsEnd&&date<=coverage.partsEnd;
+ useEffect(()=>{const capture=e=>{if(!faultScopes[e.detail.business]?.includes(existing.type))return;e.detail.context={type:existing.type,form};e.detail.recover=()=>{setStage('date');setError('');};};window.addEventListener('demo-simulate-exception',capture);return()=>window.removeEventListener('demo-simulate-exception',capture);},[existing.type,date,time]);
+ const next=()=>{try{setChanges(planReschedule(order,existing,form,service.getSlots,today()));setError('');setStage('review');}catch(e){setError(e.message);}};
+ const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const next=await service.submit(existing.type,form,key.current,existing.id);for(const visit of next.appointments||[])await service.editAppointment(visit.id,{personalInfo:contact});setResult(next);}catch(e){setError(e.message);if(e.code==='SLOT_TAKEN'){setStage('date');setTime('');}}finally{setBusy(false);}};
+ if(result)return <BookingSuccess order={order} result={result} changed onClose={onClose}/>;
+ if(extraEditor)return <AdditionalContactEditor value={{...contact,extraEnabled:true}} onSave={value=>{setContact(value);setExtraEditor(false)}} onCancel={()=>setExtraEditor(false)}/>;
+ if(editor)return <BookingEditor kind="appointment" contact={contact} address={anchor.address} date={date} time={time} allowExtra onSave={({contact:value})=>{setContact(value);setEditor(false)}} onCancel={()=>setEditor(false)}/>;
+ const title=stage==='payment'?'Payment':stage==='review'?'Review your changes':repair?'Reschedule repair':install?'Reschedule appointment':existing.type==='shifting'?'Reschedule relocation':pair.length?'Reschedule relocation':existing.purpose==='Reinstallation'?'Reschedule reinstallation':'Reschedule dismantling';
+ return <><header className="flat-booking-header"><h1>{title}</h1><p>{order.model} · Order {order.id}</p></header><div className="flat-booking reschedule-only" data-service-type={existing.type}><fieldset className="booking-fields" disabled={busy}>
+  {stage==='date'?<><div className="booking-address-tone"><strong>Currently booked</strong>{(pair.length?pair:[anchor]).map(a=><div key={a.id}><p>{a.purpose} · {formatDate(a.date)} · {a.time}</p><small>{addressLine(a.address)}</small></div>)}</div><AddressSupportHint/>{pair.length>0&&<p className="muted small">Both same-day relocation visits move together, with dismantling first.</p>}<DatePicker saturdayFeePaid={!!anchor.saturdayPaid&&anchor.refund?.status!=='refunded'} onStatusChange={setCalendarBlocked} type={anchor.type} date={date} time={time} buildingCode={anchor.address.buildingCode} duration={pair.length?4:2} pairedBuildingCode={pair.find(a=>a!==anchor)?.address.buildingCode} minDate={today()} onDate={value=>{setDate(value);setTime('');setError('');}} onTime={value=>{setTime(value);setError('');}}/><p className="booking-advance-note">{repair?'Coverage is based on your new visit date.':'Reschedule at least 72 hours in advance to avoid the S$80 late rescheduling fee per visit.'}</p></>:<>
+   {changes.map(({appointment:a,date:d,time:t})=><article className="booking-review-visit" key={a.id}><h3>{a.purpose} · New time</h3><strong>{formatDate(d)}</strong><p>{t}</p><p className="muted small">{addressLine(a.address)}</p><CallSummary value={contact} onChange={setContact} onAdd={()=>{setContact(c=>({...c,extraEnabled:true}));setExtraEditor(true)}}/></article>)}
+   {stage==='review'&&install&&<Field label="Reason for rescheduling (optional)"><select value={reason} onChange={e=>setReason(e.target.value)}><option value="">Choose a reason</option>{['My home isn’t ready','I’m unavailable','Building access issue','Steigen requested a change','Other'].map(r=><option key={r}>{r}</option>)}</select></Field>}
+   <BookingBill type={existing.type} quote={quote} partsCovered={partsCovered}/>{quote.refund>0&&<Notice tone="green">Trip fee refund · {money(quote.refund)}. Demo refund; no real refund will be issued.</Notice>}
+   {stage==='payment'&&<Notice><strong>Test payment</strong><p>No money will be taken and no card details are needed.</p></Notice>}
+  </>}
+  {error&&<Notice tone="red"><span role="alert">{error}</span></Notice>}
+ </fieldset></div><footer className="flat-booking-footer"><div className="booking-actions">{stage!=='date'&&<Button kind="outline" disabled={busy} onClick={()=>{setStage(stage==='payment'?'review':'date');setError('');}}>Back</Button>}<Button className="full" disabled={busy||stage==='date'&&(calendarBlocked||date===anchor.date&&time===anchor.time)} onClick={stage==='date'?next:stage==='review'&&install&&quote.total>0?()=>{setError('');setStage('payment');}:submit}>{busy?'Confirming…':stage==='date'?'Review changes':stage==='review'&&install&&quote.total>0?`Continue to payment · ${money(quote.total)}`:quote.total>0?`${error?'Retry payment · ':'Pay '}${money(quote.total)} & confirm`:'Confirm changes'}</Button></div><BookingPolicy type={existing.type} paid={existing.paid>0}/></footer></>;
+}

@@ -1,0 +1,8 @@
+import React from 'react';
+import {Clock} from '@phosphor-icons/react';
+import {Card} from './components';
+import {formatDate} from './service';
+import {timeRange} from './bookingValidation';
+
+export function upcomingAppointments(appointments){return appointments.filter(a=>['booked','pending'].includes(a.status)&&a.operational!=='Onsite').sort((a,b)=>a.date.localeCompare(b.date)||timeRange(a.time)[0]-timeRange(b.time)[0]);}
+export function MyAppointments({appointments,open}){const items=upcomingAppointments(appointments);return <Card className="my-appointments"><h2>My appointments</h2>{items.length?items.map(a=>{const title=a.type==='relocation'?(a.purpose==='Dismantling'?'Dismantle':'Reinstall'):({install:'Installation',followup:'Extra installation',repair:'Repair',shifting:'Shifting'})[a.type]||a.purpose;return <article className="upcoming-visit" key={a.id}><h3>{title} {a.status==='pending'?'pending':'booked'}</h3><p>{formatDate(a.date)} · {a.time}</p><p className="upcoming-address">{a.address?.street}, {a.address?.unit}, Singapore {a.address?.postcode}</p><div className="upcoming-actions"><button className="text-link" onClick={()=>open('appointment',{appointment:a})}>Visit details</button>{a.status==='booked'&&<button className="text-link" onClick={()=>open(a.type,{existing:a})}>Reschedule</button>}<button className="danger-link" onClick={()=>open('cancel-appointment',{appointment:a})}>Cancel</button></div></article>}):<p className="muted small">No upcoming appointments.</p>}<button className="manage-history-link" onClick={()=>open('appointment-history')}><Clock size={18}/>History</button></Card>;}

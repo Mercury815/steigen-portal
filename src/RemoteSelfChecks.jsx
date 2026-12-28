@@ -1,0 +1,35 @@
+import React,{useState,useRef,useEffect} from 'react';
+import {applicableSelfChecks,initialSelfCheckIndex,remoteIndicator,needsBatteryRetest} from './repairSelfChecks';
+
+export function RemoteIndicator({remoteType}){
+ const colour=remoteIndicator(remoteType);if(!colour)return null;
+ return <figure className="repair-indicator-guide" data-colour={colour}><div className="repair-indicator-drawing"><span className={'repair-indicator-face '+remoteType} role="img" aria-label={`${remoteType[0].toUpperCase()+remoteType.slice(1)} remote: ${colour} indicator light at the top`}/><span className="repair-indicator-caption" aria-hidden="true">{colour==='green'?'Green':'Blue'} indicator</span></div></figure>;
+}
+
+export function RemoteSelfChecks({remoteType,answers={},onChange,activeIndex,onIndexChange,onComplete,onFinishWithoutBooking}){
+ const steps=applicableSelfChecks(remoteType),[internalIndex,setInternalIndex]=useState(()=>initialSelfCheckIndex(remoteType,answers));
+ const index=activeIndex??internalIndex;const heading=useRef(null),hasNavigated=useRef(false),finished=index>=steps.length;
+ useEffect(()=>{if(hasNavigated.current)heading.current?.focus({preventScroll:true})},[index]);
+ const navigate=next=>{hasNavigated.current=true;(onIndexChange||setInternalIndex)(next)};
+ const advance=next=>{if(index+1>=steps.length&&onComplete)onComplete(next);else navigate(index+1)};
+ const setAnswer=(id,value)=>{const next={...answers,[id]:value};if(value!==answers[id]){for(const step of steps.slice(index+1))delete next[step.id];}if(id==='battery'&&value!==answers.battery)delete next.batteryAfterReplacement;onChange(next);if(!(id==='battery'&&needsBatteryRetest(remoteType,next)))advance(next)};
+ const previous=index>0?steps[index-1]:null;
+ return <section className="repair-self-checks" aria-label="Remote self-checks">
+  <div className="repair-check-header"><h3>Quick checks *</h3><span className="muted small" aria-live="polite">{!finished&&`Question ${index+1} of ${steps.length}`}</span></div>
+  {finished?<div className="repair-check-finished"><h3 ref={heading} tabIndex={-1}>Self-check complete</h3><button type="button" className="text-link" onClick={()=>navigate(0)}>Review answers</button></div>:<>
+  <ol className="repair-check-list">{[steps[index]].map(step=><li key={step.id}>
+   <span className="repair-check-number" aria-hidden="true">{index+1}</span>
+   <div className="repair-check-body"><h3 ref={heading} tabIndex={-1}>{step.title}</h3>
+    {step.id==='battery'&&(remoteType==='evo'?<><p>Press <strong>any button</strong> on the remote. Listen for a beep from the ceiling unit.</p><figure className="repair-beep-guide"><img src="/assets/remote-evo.png" alt="Evo remote with three vertical panels"/><span aria-hidden="true">→</span><img src="/assets/repair-beep.svg" alt="Listen for a beep from the ceiling unit"/></figure></>:remoteType==='halo'?<><p>Press <strong>any button</strong> and check the screen on the remote.</p><RemoteIndicator remoteType={remoteType}/></>:<><p>Press <strong>any button</strong>. Look for the <strong>{remoteIndicator(remoteType)} light</strong> at the top of the remote.</p><RemoteIndicator remoteType={remoteType}/></>)}
+    {step.id==='power'&&<><p>Your Steigen is usually connected to a lighting point. The wall switch for that point must stay <strong>on</strong>. If it is off, the system has no power and the remote cannot work.</p><p>Turn the switch on, then try the remote again.</p><p className="tip"><strong>Tip:</strong> Put a small “Keep ON” label on the switch.</p></>}
+    {step.id==='restart'&&<><img className="repair-step-art" src="/assets/repair-restart.svg" alt="Switch off, wait 5 seconds, then switch on and listen for a beep"/><ol className="repair-check-sequence"><li>Turn the power switch <strong>off</strong>.</li><li>Wait <strong>5 seconds</strong>.</li><li>Turn it back <strong>on</strong> and listen.</li></ol><p>If you hear a beep, the system has power. Try the remote again.</p>{answers.restart==='beep'&&<p className="repair-check-branch">{remoteType==='solar'?<>Still not working? Go to step 4 to pair the remote again.</>:<>Still not working? <a href="https://wa.me/6588330005" target="_blank" rel="noreferrer">WhatsApp Steigen at 8833 0005</a> to arrange an onsite technical service.</>}</p>}{answers.restart==='no_beep'&&<p className="repair-check-branch">No beep. The system may need a repair. <a href="https://wa.me/6588330005" target="_blank" rel="noreferrer">WhatsApp Steigen at 8833 0005</a> to arrange an onsite technical service.</p>}</>}
+    {step.id==='pairing'&&<><span className="repair-check-tag">Solar series remote only</span><p>Have your Solar remote ready.</p><ol className="repair-check-sequence"><li>Turn the power switch <strong>off</strong>.</li><li>Wait <strong>5 seconds</strong>.</li><li>Turn the power switch <strong>on</strong>.</li><li><strong>Within 10 seconds</strong>, press <strong>Light</strong>, then <strong>Up</strong>.</li><li>Listen for a <strong>double beep</strong>. The remote is paired and ready to use.</li></ol><p className="small muted">The 10 seconds start as soon as the power comes back on, so be ready before you switch on.</p><figure className="repair-pair-figure"><div><img src="/assets/remote-solar.png" alt="Solar remote: Light is the lower right button; Up is the top button."/><span className="pair-marker light" aria-hidden="true">1</span><span className="pair-marker up" aria-hidden="true">2</span></div><figcaption>Press <strong>Light</strong> (lower right), then <strong>Up</strong> (top).</figcaption></figure></>}
+    <fieldset className="repair-check-answer"><legend>What happened?</legend><div>{step.options.map(([value,label])=><button type="button" key={value} aria-pressed={answers[step.id]===value} className={answers[step.id]===value?'selected':''} onClick={()=>setAnswer(step.id,value)}>{label}<span aria-hidden="true">→</span></button>)}</div></fieldset>
+    {step.id==='battery'&&needsBatteryRetest(remoteType,answers)&&<div className="repair-battery-retest"><img className="repair-step-art" src="/assets/repair-batteries.svg" alt="Replace the remote batteries, then press a button and check its indicator again"/><h3>Does the remote light up with fresh batteries?</h3><fieldset className="repair-check-answer"><legend>After replacing the batteries *</legend><div>{[['lit','It lights up'],['unlit','Still no light']].map(([value,label])=><button type="button" key={value} aria-pressed={answers.batteryAfterReplacement===value} onClick={()=>{const next={...answers,batteryAfterReplacement:value};onChange(next);advance(next)}}>{label}<span aria-hidden="true">→</span></button>)}</div></fieldset></div>}
+   </div>
+  </li>)}</ol>
+  {index>0&&!onIndexChange&&<div className="repair-check-navigation"><button type="button" className="text-link" onClick={()=>navigate(index-1)}>← Previous question</button></div>}
+  </>}
+  {index>0&&onFinishWithoutBooking&&<button type="button" className="text-link repair-resolved-exit" onClick={onFinishWithoutBooking}>Everything works now · Finish without booking</button>}
+ </section>;
+}
