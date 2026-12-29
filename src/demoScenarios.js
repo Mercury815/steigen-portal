@@ -198,7 +198,7 @@ export const ruleRoutes=[
  {title:'安装、到访记录与完成安装',business:'install',preset:'install-next',action:'提交未结束／结束安装，查看安装历史',result:'Preparation / Follow up required；结束后显示 Installation，；保修按后台 Order Fulfill 起算',status:'可交互'},
  {title:'已有待处理安装预约',business:'install',preset:'install-next',action:'保留当前预约，再新增一次预约',result:'预约入口持续开放；每次预约独立保留，可分别改期、取消',status:'可交互'},
  {title:'72 小时改期边界',business:'install',preset:'install-booked',condition:'timing',action:'分别选择超过／刚好／不足 72 小时，修改日期',result:'S$0 / S$0 / S$80；最终费用以确认页为准',status:'可交互'},
- {title:'维修自检与序列号',business:'repair',preset:'repair-new',action:'Self-check → Details → Date & time → Review & pay',result:'遥控器必选；Solar 四题、其他三题；序列号与问题描述必填',status:'可交互'},
+ {title:'维修自检',business:'repair',preset:'repair-new',action:'Report → Remote (first time only) → Restart check → Date & time → Review',result:'Remote 类型首次填写后记住；每次维修仅需重新回答重启听提示音问题；问题描述必填',status:'可交互'},
  {title:'上门与配件分别判断保修',business:'repair',preset:'repair-parts',action:'调整保修范围，查看维修费用及配件付款',result:'免费配件自动确认；付费配件等待用户付款',status:'可交互'},
  {title:'拆机与新址安装独立记录',business:'move',preset:'move-booked',action:'调整进度，分别提交与查看两个阶段',result:'每次上门独立详情、地址快照、结果与 Receipt',status:'可交互'},
  {title:'延保购买资格',business:'warranty',preset:'warranty-new',action:'选择期限内／超过期限，查看购买入口',result:'订单起算 90 天；超期隐藏入口；购买后上门服务变为 5 年',status:'可交互'},

@@ -44,7 +44,6 @@ export function AddressSelector({value,choices,locked,open,setOpen,onSelect}){
 
 export function RepairSelfCheckSummary({remoteType='',selfChecks={}}){
  const answers=normalizeSelfChecks(remoteType,selfChecks);
- if(remoteType==='missing')return <><h3>Remote type</h3><p>Remote missing</p><h3>Self-check results</h3><p>Not performed — remote missing.</p></>;
  return <><h3>Remote type</h3><p>{remoteTypes.find(r=>r.id===remoteType)?.name||'Not specified'}</p><h3>Self-check results</h3><dl className="repair-check-summary">{applicableSelfChecks(remoteType).map(step=><div key={step.id}><dt>{step.title}{step.solarOnly?' (Solar only)':''}</dt><dd>{step.options.find(([value])=>value===answers[step.id])?.[1]||'Not checked'}</dd></div>)}{answers.batteryAfterReplacement&&<div><dt>After replacing the batteries</dt><dd>{answers.batteryAfterReplacement==='lit'?'It lights up':'Still no light'}</dd></div>}</dl></>;
 }
 export function RepairRequestSummary({issues=[],description='',serialNumber='',remoteType='',selfChecks={}}){return <section className="repair-request-summary">{(remoteType||Object.keys(selfChecks).length>0)&&<RepairSelfCheckSummary remoteType={remoteType} selfChecks={selfChecks}/>} {issues.length?<ul>{issues.includes('remote')&&<li>Unresponsive to Remote</li>}{issues.includes('other')&&<li>Others{description&&<p>{description}</p>}</li>}</ul>:null}</section>}

@@ -3,7 +3,7 @@
 .order-basic-meta p:hover::after,.order-basic-meta p:focus-within::after,.address-block:hover::after,.address-block:focus-within::after,.contact-section:hover::after,.contact-section:focus-within::after,.warranty-plan-heading>.badge:hover::after,.warranty-plan-heading>.badge:focus-within::after,.warranty-card .coverage:hover::after,.warranty-card .coverage:focus-within::after{opacity:1;visibility:visible;transform:translateY(0)}
 .order-basic-meta p::after{content:'订单条件决定这里展示的产品信息：普通新订单显示型号、颜色和规格；特殊 SKU 旧订单只显示 Steigen。信息来自 Shopify 订单快照，预约表单不会修改产品字段。'}
 .address-block::after{content:'地址在首次安装预约时创建：普通订单填写完整地址，团购订单只填写 unit。确认后同步到首页 Service address。追加安装、维修和同屋移位只读当前地址；只有跨地址搬家完成后才更新为新地址。首次安装被取消时，重新预约仍可填写地址。'}
-.contact-section::after{content:'Primary 预填当前订单联系人；Secondary 不作为订单主联系人预填，由用户在 Contact & notes 页面新增或修改。Note 默认同步 Order details > Note information；本页保存会更新订单默认备注。后续预约带入该备注，预约内修改只保存本次预约快照，已有预约不会被同步修改。'}
+.contact-section::after{content:'Primary 预填当前订单联系人；Secondary 不作为订单主联系人预填，由用户在 Contact & notes 页面新增或修改。Contact & notes 的全部信息（联系人姓名、电话、关系、优先联系设置及 Visit notes）会同步到运营端对应的 Task detail（任务详情）。后续预约带入所填备注，预约内修改只保存本次预约快照，已有预约不会被同步修改。'}
 .warranty-plan-heading>.badge::after{left:auto;right:0;content:'方案由订单类型和延保购买记录决定：普通订单/普通旧订单 Standard = 上门 2 年、配件 5 年；团购订单 Standard = 上门 5 年、配件 2 年；超级团购前十位 = 上门 6 年、配件 3 年，前十位以团购参与排名 1–10 判断。订单完成安装且订单日期仍在 90 天内、未购买延保时显示 S$299 入口；购买后切换 Extended。特殊 SKU 旧订单不提供延保。'}
 .warranty-card .coverage::after{content:'起保日期取运营在 Shopify 后台标记 Order Fulfill 的时间；Fulfill 前显示 Not started。普通订单按上门 2 年 / 配件 5 年计算；团购标准按上门 5 年 / 配件 2 年计算；超级团购前十位按上门 6 年 / 配件 3 年计算。页面展示的 Active 仍按各自截止日期判断，Extend warranty 入口与购买流程保持原有资格和价格规则。特殊 SKU 的上门服务永久有效，配件截止日期由运营指定。Active 只表示该项未超过截止日期。'}
 @media(max-width:600px){.order-basic-meta p::after,.address-block::after,.contact-section::after,.warranty-plan-heading>.badge::after,.warranty-card .coverage::after{left:auto;right:0;width:min(300px,calc(100vw - 45px))}}
@@ -16,3 +16,7 @@
 .zip-service-choice.flow-hint::after,.service-choice-hint::after{top:auto;bottom:calc(100% + 8px);left:auto;right:0}.service-choice-hint{position:relative;width:100%}.service-choice-hint>.zip-service-choice{width:100%}
 @media(max-width:600px){.flow-hint::after{left:auto;right:0;width:min(300px,calc(100vw - 45px))}}
 
+.order-note-row.flow-hint::after{top:auto;bottom:calc(100% + 8px)}
+.visit-notes-hint.flow-hint::after{top:auto;bottom:calc(100% + 8px)}
+
+.repair-self-check-hint::after{max-width:calc(100vw - 64px)}

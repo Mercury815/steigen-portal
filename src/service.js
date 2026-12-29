@@ -13,10 +13,10 @@ import {exceptionCases,faultScopes,faultApplies,isBookingType} from './demoExcep
 import {isolateDemoState} from './demoIsolation.js';
 import {rescheduleContext,planReschedule} from './appointmentChanges.js';
 import {buildDemoState,businessBlockReason} from './demoScenarios.js';
-import {normalizeSelfChecks,areSelfChecksComplete,isRepairRemoteChoice} from './repairSelfChecks.js';
+import {normalizeSelfChecks,areSelfChecksComplete,isRepairRemoteChoice,getSavedRepairRemote} from './repairSelfChecks.js';
 // UI-independent adapter. Replace this implementation when real contracts are supplied.
 export const config={now:'2026-09-25T10:00:00+08:00',launchDate:SERVICE_START,tradePurchaseUrl:'',timeoutMs:800,delayMs:450};
-export const moveServiceLabel=a=>a.type==='shifting'?'Shifting':a.type==='relocation'&&a.purpose?`Relocation(${['Reinstallation','Installation'].includes(a.purpose)?'Installation':'Dismantle'})`:'Relocation';
+export const moveServiceLabel=a=>a.type==='shifting'?'Shifting':a.type==='relocation'&&a.purpose?`Relocation (${['Reinstallation','Installation'].includes(a.purpose)?'Installation':'Dismantle'})`:'Relocation';
 export const selectedContact=p=>p?.pref==='alt'?{name:p.altName||'',phone:p.alt||''}:p?.pref==='extra'?{name:p.extraName||'',phone:p.extraPhone||''}:{name:p?.name||'',phone:p?.phone||''};
 export const validatePersonalInfo=p=>!p?.name?.trim()?'Please enter your name.':!/^\+?[\d ()-]{7,20}$/.test(p.phone?.trim()||'')?'Please enter a valid phone number.':!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email?.trim()||'')?'Please enter a valid email address.':'';
 export const validateRepairSelfCheck=form=>!isRepairRemoteChoice(form.remoteType)?'Please select your remote type before continuing.':areSelfChecksComplete(form.remoteType,form.selfChecks)?'':'Please answer every self-check question before continuing.';
@@ -46,6 +46,8 @@ const delay=()=>new Promise(r=>setTimeout(r,config.delayMs));
 export const service=Object.assign(runtime.service||{}, {
  subscribe:runtime.subscribe,getSnapshot:runtime.snapshot,
  getOrder(){return order()},
+ getSavedRepairRemote(o=order()){return getSavedRepairRemote(o);},
+ saveRepairRemoteType(value){if(!isRepairRemoteChoice(value))throw Error('Please select your remote type before continuing.');const o=order();o.repairRemoteType=value;o.repairRemoteDeviceId=o.deviceId||null;if(o.deviceId)o.repairRemoteTypes={...(o.repairRemoteTypes||{}),[o.deviceId]:value};emit();},
  getInstallationAddress(o=order()){return hasServiceAddress(o)?o.address:null;},
  getLinkedTradeOrders(o=order()){const original=o.convertedFrom?state.orders.find(item=>item.id===o.convertedFrom):o;if(original?.status!=='converted'||!original.convertedTo)return [o];const replacement=state.orders.find(item=>item.id===original.convertedTo&&item.convertedFrom===original.id);return replacement?[original,replacement]:[o];},
  selectOrder(id){if(!state.orders.some(o=>o.id===id))throw Error('Order not found.');state.selectedOrder=id;state.loggedIn=true;emit()},
@@ -121,6 +123,7 @@ export const service=Object.assign(runtime.service||{}, {
  }
 
  
+ if(type==='repair'){o.repairRemoteType=form.remoteType;o.repairRemoteDeviceId=o.deviceId||null;if(o.deviceId)o.repairRemoteTypes={...(o.repairRemoteTypes||{}),[o.deviceId]:form.remoteType};}
  recordReceipt(o,result,config.now);if(state.lastFault?.requestType===type)state.lastFault={...state.lastFault,resolved:true};state.transactions.unshift({...result,at:config.now});state.lastResult=result;log('customer',`${type}.confirmed`,result.id);emit();return result;
  }finally{busy=false}})();pending.set(key,operation);try{return await operation}catch(err){pending.delete(key);throw err}},
  event(action,appointmentId,options={}){const o=order(),all=[...o.appointments,...o.past],active=appointmentId?all.find(a=>a.id===appointmentId):action==='submit'?service.getDemoAppointments()[0]:o.appointments.find(a=>a.audit==='pending'||a.audit==='rejected')||o.appointments.find(a=>!['cancelled','completed'].includes(a.status));

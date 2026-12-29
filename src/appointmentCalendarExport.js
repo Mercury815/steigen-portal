@@ -1,7 +1,7 @@
 const labels={install:'Installation',followup:'Additional Installation',repair:'Repair',shifting:'Shifting',measurement:'Site Measurement'};
 export function calendarTitle(order,appointment){
  const label=appointment.type==='relocation'
-  ?appointment.moveDays==='same'?'Removal':/reinstall|reinstallation/i.test(appointment.purpose||'')?'Reinstall':'Dismantle'
+  ?appointment.moveDays==='same'?'Relocation':/reinstall|reinstallation/i.test(appointment.purpose||'')?'Relocation (Installation)':'Relocation (Dismantle)'
   :labels[appointment.type]||'Service Appointment';
  return `Steigen ${label} · Order #${appointment.orderId||order.id}`;
 }
@@ -28,7 +28,7 @@ export function createAppointmentCalendar(order,appointments){
  const now=stamp(new Date()),lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Steigen//Customer Appointments//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  for(const appointment of appointments){
   const time=eventTimes(appointment),contact=appointment.personalInfo;
-  const details=[`Order #${appointment.orderId||order.id}`,appointment.originAddress&&`Dismantle at: ${addressText(appointment.originAddress)}`,appointment.destinationAddress&&`Reinstall at: ${addressText(appointment.destinationAddress)}`,appointment.remarks,appointment.appointmentRemarks,contact?.notes].filter(Boolean);
+  const details=[`Order #${appointment.orderId||order.id}`,appointment.originAddress&&`Relocation (Dismantle) at: ${addressText(appointment.originAddress)}`,appointment.destinationAddress&&`Relocation (Installation) at: ${addressText(appointment.destinationAddress)}`,appointment.remarks,appointment.appointmentRemarks,contact?.notes].filter(Boolean);
   const selected=contact?.pref==='extra'?{name:contact.extraName,phone:contact.extraPhone}:contact?.pref==='alt'?{name:contact.altName,phone:contact.alt}:contact?{name:contact.name,phone:contact.phone}:{name:appointment.address?.contact,phone:appointment.address?.phone};
   if(selected?.name||selected?.phone)details.push(`Contact: ${[selected.name,selected.phone].filter(Boolean).join(' · ')}`);
   const location=appointment.type==='relocation'&&appointment.moveDays==='same'?[appointment.originAddress,appointment.destinationAddress].map(addressText).filter(Boolean).join(' → '):addressText(appointment.address);
