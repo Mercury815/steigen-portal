@@ -7,7 +7,7 @@ config.delayMs=0;
 test('Saturday repair separates the surcharge from covered onsite service and does not charge it twice',async()=>{
  service.scenario('installed');
  service.loadDemo({...defaults('repair','repair-new'),housing:'hdb',explicitFields:['housing']});
- const form={address:{...service.getOrder().address},date:'2026-10-03',time:'9:00 am – 12:00 pm',remarks:'Motor stopped',remoteType:'missing',selfChecks:{}};
+ const form={address:{...service.getOrder().address},date:'2026-10-03',time:'9:00 am – 12:00 pm',remarks:'Motor stopped',remoteType:'missing',selfChecks:{restart:'no_beep'}};
  const quote=service.quote('repair',form);
  assert.equal(quote.serviceCovered,true);assert.equal(quote.serviceFee,0);assert.equal(quote.total,20);
  assert.equal(quote.lines.find(l=>l.label.startsWith('Saturday')).amount,20);

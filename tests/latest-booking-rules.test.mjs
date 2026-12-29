@@ -15,7 +15,7 @@ test('first installation booking establishes the current address and leaves appo
  service.event('submit',first.appointments[0].id,{installationComplete:true});assert.equal(service.getInstallationAddress().street,actual.street);assert.equal(service.getInstallationAddress().unit,actual.unit);assert.equal(later.appointments[0].address.street,actual.street);assert.equal(service.warranty().start,null);
 });
 test('multiple repair requests create independent bookings and receipts',async()=>{
- service.scenario('installed');const form={address:{...service.getOrder().address},date:'2026-09-28',time:'9:00 am – 12:00 pm',remoteType:'missing',selfChecks:{},remarks:'Check the fan'};
+ service.scenario('installed');const form={address:{...service.getOrder().address},date:'2026-09-28',time:'9:00 am – 12:00 pm',remoteType:'missing',selfChecks:{restart:'no_beep'},remarks:'Check the fan'};
  const a=await service.submit('repair',form,'repair-one'),b=await service.submit('repair',{...form,date:'2026-09-29'},'repair-two');
  assert.notEqual(a.appointments[0].id,b.appointments[0].id);assert.equal(service.getOrder().appointments.filter(v=>v.type==='repair').length,2);assert.notEqual(a.id,b.id);
 });

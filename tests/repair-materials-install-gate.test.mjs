@@ -4,17 +4,17 @@ import {service,config} from '../src/service.js';
 import {defaults,availableBusinesses} from '../src/demoScenarios.js';
 import {areSelfChecksComplete,normalizeSelfChecks,initialSelfCheckIndex} from '../src/repairSelfChecks.js';
 config.delayMs=0;
-test('initially dark remote requires a battery retest and retains that observation',async()=>{
- for(const remote of ['halo','solar','exalt']){
-  const answers={battery:'unlit',power:'not_working',restart:'no_beep',...(remote==='solar'?{pairing:'not_paired'}:{})};
-  assert.equal(areSelfChecksComplete(remote,answers),false);assert.equal(initialSelfCheckIndex(remote,answers),0);
-  for(const result of ['lit','unlit'])assert.equal(areSelfChecksComplete(remote,{...answers,batteryAfterReplacement:result}),true);
-  assert.equal(normalizeSelfChecks(remote,{...answers,batteryAfterReplacement:'lit'}).batteryAfterReplacement,'lit');
+test('removed battery and pairing answers are not required or submitted',async()=>{
+ for(const remote of ['halo','solar','exalt','evo','missing']){
+  const answers={restart:'no_beep',battery:'unlit',power:'not_working',pairing:'not_paired',batteryAfterReplacement:'lit'};
+  assert.equal(areSelfChecksComplete(remote,answers),true);
+  assert.equal(initialSelfCheckIndex(remote,{}),0);
+  assert.deepEqual(normalizeSelfChecks(remote,answers),{restart:'no_beep'});
  }
- assert.equal(normalizeSelfChecks('evo',{battery:'unlit',batteryAfterReplacement:'lit'}).batteryAfterReplacement,undefined);
- service.scenario('installed');const result=await service.submit('repair',{remoteType:'halo',selfChecks:{battery:'unlit',batteryAfterReplacement:'lit',power:'not_working',restart:'no_beep'},serialNumber:'HG7-204418',remarks:'Remote stopped working',address:{...service.getOrder().address},date:'2026-09-28',time:'9:00 am – 12:00 pm'},'retest-save');
- assert.equal(result.appointments[0].selfChecks.batteryAfterReplacement,'lit');
+ service.scenario('installed');const result=await service.submit('repair',{remoteType:'halo',selfChecks:{restart:'no_beep',batteryAfterReplacement:'lit'},remarks:'Remote stopped working',address:{...service.getOrder().address},date:'2026-09-28',time:'9:00 am – 12:00 pm'},'restart-save');
+ assert.deepEqual(result.appointments[0].selfChecks,{restart:'no_beep'});
 });
+
 test('uninstalled orders allow only installation and reject all other service requests atomically',async()=>{
  for(const seed of ['new']){
   service.scenario(seed);const before=structuredClone(service.getOrder());

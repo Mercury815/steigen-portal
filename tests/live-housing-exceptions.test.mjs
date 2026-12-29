@@ -10,7 +10,7 @@ test('housing changes reach submitted appointments across all services and prese
  for(const type of ['install','followup','repair','shifting','relocation'])for(const housing of ['hdb','nonHdb','condo','sentosaHouse','sentosaCondo']){
   service.scenario('installed');const order=service.getOrder(),address={...order.address};
   const destination={...address,street:'New destination',postcode:'098099',unit:'#02-03',buildingCode:'CONDO'};
-  const form={address:type==='relocation'?destination:address,originAddress:address,date:'2026-09-26',time:'9:00 am – 12:00 pm',date2:'2026-09-27',time2:'9:00 am – 11:00 am',moveDays:'different',remoteType:'missing',selfChecks:{},remarks:'Keep this report',photos:[{id:'kept',url:'/keep.jpg'}]};
+  const form={address:type==='relocation'?destination:address,originAddress:address,date:'2026-09-26',time:'9:00 am – 12:00 pm',date2:'2026-09-27',time2:'9:00 am – 11:00 am',moveDays:'different',remoteType:'missing',selfChecks:{restart:'no_beep'},remarks:'Keep this report',photos:[{id:'kept',url:'/keep.jpg'}]};
   service.loadDemo({...defaults('install','install-window'),housing,explicitFields:['housing']},{incremental:true});
   const draft=reconcileBookingTimes(rebaseHousingDraft(form,type,service.getOrder().address),type,service.getSlots,today(),addDays);
   assert.equal(draft.remarks,form.remarks);assert.deepEqual(draft.photos,form.photos);
