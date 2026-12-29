@@ -228,3 +228,5 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 - 2026-12-17 Saturday fee display: Mark eligible HDB calendar Saturday column +S$20, selected Saturday shows the surcharge and total. Apply separately to installation, additional visits, repair, shifting and relocation; onsite repair coverage remains independent. Same appointment already-paid Saturday surcharge is not charged again. A Saturday-only repair payment must not count as prepaid onsite service. Housing selection changes are normal: synchronize legal draft times silently, with no red property-changed error in booking or rescheduling.
 - 2026-12-28: 用户端默认演示订单号改为 SS11511390005，登录默认值与提示同步。首页订单号增加中文悬停说明：最短 5 个字符（例如 #1011），最长 13 个字符。这是展示说明，不新增后端字段定义。
+
+- 2026-12-28: 用户端 repair 自检仅保留 Remote 类型与 Restart the system and listen for a beep，覆盖旧版电池/电源/配对及 Solar 四题规则。Remote 类型首次选择后按当前订单记住，后续维修跳过类型选择（可主动 Change remote），每次新维修的 Restart 答案清空且必填，即使 Remote missing 也保留重启问题。增加中文悬停说明；现有预约快照不被新选择覆盖。
